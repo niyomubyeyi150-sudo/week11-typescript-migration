@@ -1,5 +1,5 @@
 {
-  "name": "week10-global-state",
+  "name": "week11-typescript-migration",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,6 +10,8 @@
     "test": "vitest",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
+    
+
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",
