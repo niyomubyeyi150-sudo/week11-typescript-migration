@@ -1,7 +1,7 @@
 
-import { useState } from "react";
+import { useState, type FormEvent, type ChangeEvent } from "react";
 import { Link } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import type { LucideIcon } from "lucide-react";
 import {
   Wallet,
   TrendingUp,
@@ -11,6 +11,8 @@ import {
   ArrowRight,
   MapPin,
 } from "lucide-react";
+
+import { useAppDispatch, useAppSelector } from "../app/hooks";
 
 import {
   budgetLimitUpdated,
@@ -22,11 +24,21 @@ import {
   selectActivityCosts,
 } from "../features/budget/budgetSlice";
 
-import { selectCurrency } from "../features/preferences/preferencesSlice";
+import {
+  selectCurrency,
+  type Currency,
+} from "../features/preferences/preferencesSlice";
 
 const USD_TO_RWF = 1400;
 
-function formatMoney(amount, currency) {
+interface SummaryCard {
+  label: string;
+  amount: string;
+  description: string;
+  icon: LucideIcon;
+}
+
+function formatMoney(amount: number, currency: Currency): string {
   const numericAmount = Number(amount) || 0;
 
   if (currency === "USD") {
@@ -45,24 +57,24 @@ function formatMoney(amount, currency) {
 }
 
 export default function BudgetPage() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  // Read budget data through exported Redux selectors.
-  const totalBudget = useSelector(selectTotalBudget);
-  const totalSpent = useSelector(selectTotalSpent);
-  const remainingBudget = useSelector(selectRemainingBudget);
-  const progress = useSelector(selectBudgetProgress);
-  const isOverBudget = useSelector(selectIsOverBudget);
-  const activityCosts = useSelector(selectActivityCosts);
+  // Read budget data through typed Redux selectors.
+  const totalBudget = useAppSelector(selectTotalBudget);
+  const totalSpent = useAppSelector(selectTotalSpent);
+  const remainingBudget = useAppSelector(selectRemainingBudget);
+  const progress = useAppSelector(selectBudgetProgress);
+  const isOverBudget = useAppSelector(selectIsOverBudget);
+  const activityCosts = useAppSelector(selectActivityCosts);
 
   // Read the shared currency preference.
-  const currency = useSelector(selectCurrency);
+  const currency = useAppSelector(selectCurrency);
 
   // Form state stays local to this page.
   const [budgetInput, setBudgetInput] = useState(String(totalBudget));
   const [error, setError] = useState("");
 
-  const handleBudgetUpdate = (event) => {
+  const handleBudgetUpdate = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const amount = Number(budgetInput);
@@ -88,7 +100,7 @@ export default function BudgetPage() {
 
   const progressWidth = Math.min(safeProgress, 100);
 
-  const summaryCards = [
+  const summaryCards: SummaryCard[] = [
     {
       label: "Total budget",
       amount: formatMoney(totalBudget, currency),
@@ -112,7 +124,6 @@ export default function BudgetPage() {
   return (
     <main className="app-page min-h-screen px-4 pb-16 pt-28 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-7xl">
-
         {/* PAGE HEADING */}
         <div className="mb-8">
           <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-[#B85C46]">
@@ -166,7 +177,6 @@ export default function BudgetPage() {
 
         {/* BUDGET SETTINGS AND PROGRESS */}
         <section className="mb-8 grid gap-6 lg:grid-cols-2">
-
           {/* SET BUDGET */}
           <div className="app-card rounded-2xl p-6">
             <div className="mb-6 flex items-center gap-3">
@@ -200,7 +210,7 @@ export default function BudgetPage() {
                 min="0"
                 step="1000"
                 value={budgetInput}
-                onChange={(event) => {
+                onChange={(event: ChangeEvent<HTMLInputElement>) => {
                   setBudgetInput(event.target.value);
                   setError("");
                 }}

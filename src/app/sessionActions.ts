@@ -1,4 +1,3 @@
-
 import { createAction } from "@reduxjs/toolkit";
 
 // Shared action used when the user logs out.

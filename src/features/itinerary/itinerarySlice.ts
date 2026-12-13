@@ -3,13 +3,36 @@ import {
   createSlice,
   createSelector,
   nanoid,
+  type PayloadAction,
 } from "@reduxjs/toolkit";
 
 import { loggedOut } from "../../app/sessionActions";
 import { createBooking } from "../booking/bookingSlice";
 
-// Initial itinerary state
-const initialState = {
+import type {
+  Activity,
+  ItineraryDay,
+} from "../../types/domain";
+
+// Data required when adding an activity.
+interface ActivityInput {
+  destinationId: string;
+  name: string;
+  dayId: string;
+  cost: number;
+}
+
+// Direction for moving an activity within its day.
+type ActivityDirection = "up" | "down";
+
+// Complete itinerary state.
+interface ItineraryState {
+  activities: Activity[];
+  days: ItineraryDay[];
+}
+
+// Initial itinerary state.
+const initialState: ItineraryState = {
   activities: [],
   days: [
     { id: "day-1", title: "Day 1", order: 0 },
@@ -23,9 +46,9 @@ const itinerarySlice = createSlice({
   initialState,
 
   reducers: {
-    // Add an activity to a selected day
+    // Add an activity to a selected day.
     activityAdded: {
-      reducer(state, action) {
+      reducer(state, action: PayloadAction<Activity>) {
         const activity = action.payload;
 
         const dayExists = state.days.some(
@@ -44,7 +67,7 @@ const itinerarySlice = createSlice({
         });
       },
 
-      prepare(activity) {
+      prepare(activity: ActivityInput) {
         return {
           payload: {
             id: nanoid(),
@@ -54,13 +77,17 @@ const itinerarySlice = createSlice({
             cost: Number(activity.cost) || 0,
             notes: "",
             createdAt: new Date().toISOString(),
-          },
+            order: 0,
+          } satisfies Activity,
         };
       },
     },
 
-    // Remove an activity
-    activityRemoved(state, action) {
+    // Remove an activity.
+    activityRemoved(
+      state,
+      action: PayloadAction<string>
+    ) {
       const activityId = action.payload;
 
       const activity = state.activities.find(
@@ -83,8 +110,14 @@ const itinerarySlice = createSlice({
         });
     },
 
-    // Move an activity to another day
-    activityMoved(state, action) {
+    // Move an activity to another day.
+    activityMoved(
+      state,
+      action: PayloadAction<{
+        activityId: string;
+        targetDayId: string;
+      }>
+    ) {
       const { activityId, targetDayId } = action.payload;
 
       const activity = state.activities.find(
@@ -118,11 +151,15 @@ const itinerarySlice = createSlice({
       });
     },
 
-    // Reorder an activity within its day
-    activityReordered(state, action) {
+    // Reorder an activity within its day.
+    activityReordered(
+      state,
+      action: PayloadAction<{
+        activityId: string;
+        direction: ActivityDirection;
+      }>
+    ) {
       const { activityId, direction } = action.payload;
-
-      if (!["up", "down"].includes(direction)) return;
 
       const activity = state.activities.find(
         (item) => item.id === activityId
@@ -152,14 +189,22 @@ const itinerarySlice = createSlice({
 
       const otherActivity = dayActivities[nextIndex];
 
+      if (!otherActivity) return;
+
       const currentOrder = activity.order;
 
       activity.order = otherActivity.order;
       otherActivity.order = currentOrder;
     },
 
-    // Update activity notes
-    activityNotesUpdated(state, action) {
+    // Update activity notes.
+    activityNotesUpdated(
+      state,
+      action: PayloadAction<{
+        activityId: string;
+        notes: string;
+      }>
+    ) {
       const { activityId, notes } = action.payload;
 
       const activity = state.activities.find(
@@ -171,9 +216,12 @@ const itinerarySlice = createSlice({
       }
     },
 
-    // Add another day
+    // Add another day.
     dayAdded: {
-      reducer(state, action) {
+      reducer(
+        state,
+        action: PayloadAction<{ id: string }>
+      ) {
         const nextOrder = state.days.length;
 
         state.days.push({
@@ -193,18 +241,15 @@ const itinerarySlice = createSlice({
     },
   },
 
-  // Respond to actions from other features
+  // Respond to actions from other features.
   extraReducers: (builder) => {
     builder
-      // Clear itinerary after a successful booking
       .addCase(createBooking.fulfilled, () => initialState)
-
-      // Clear itinerary when the user logs out
       .addCase(loggedOut, () => initialState);
   },
 });
 
-// Export actions
+// Export actions.
 export const {
   activityAdded,
   activityRemoved,
@@ -214,43 +259,47 @@ export const {
   dayAdded,
 } = itinerarySlice.actions;
 
-// Basic selectors
-export const selectAllActivities = (state) =>
-  state.itinerary.activities;
+// Basic selectors.
+export const selectAllActivities = (
+  state: { itinerary: ItineraryState }
+) => state.itinerary.activities;
 
-export const selectAllDays = (state) =>
-  state.itinerary.days;
+export const selectAllDays = (
+  state: { itinerary: ItineraryState }
+) => state.itinerary.days;
 
-// Memoized selector: activity count
+// Memoized selector: activity count.
 export const selectActivityCount = createSelector(
   [selectAllActivities],
   (activities) => activities.length
 );
 
-// Memoized selector: day count
+// Memoized selector: day count.
 export const selectDayCount = createSelector(
   [selectAllDays],
   (days) => days.length
 );
 
-// Memoized selector: empty itinerary
+// Memoized selector: empty itinerary.
 export const selectItineraryIsEmpty = createSelector(
   [selectAllActivities],
   (activities) => activities.length === 0
 );
 
-// Memoized selector: activities for a selected day
+// Memoized selector: activities for a selected day.
 export const selectActivitiesForDay = createSelector(
   [
     selectAllActivities,
-    (_state, dayId) => dayId,
+    (_state: { itinerary: ItineraryState }, dayId: string | undefined) =>
+      dayId,
   ],
   (activities, dayId) => {
     if (!dayId) return [];
 
     return activities
-      .filter((activity) => activity.dayId === dayId)
-      .toSorted((a, b) => a.order - b.order);
+  .filter((activity) => activity.dayId === dayId)
+  .slice()
+  .sort((a, b) => a.order - b.order);
   }
 );
 
