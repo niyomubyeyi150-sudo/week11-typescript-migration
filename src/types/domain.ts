@@ -1,18 +1,7 @@
 
-// A destination returned by the destinations API.
-export interface Destination {
-  id: string;
-  name: string;
-  province: string;
-  region: string;
-  location: string;
-  type: string;
-  category: string;
-  description: string;
-  image: string;
-  estimatedCost: number;
-  bestTime: string;
-}
+import type { Destination } from "../schemas/destinationSchema";
+
+export type { Destination };
 
 // An activity added to the user's itinerary.
 export interface Activity {
