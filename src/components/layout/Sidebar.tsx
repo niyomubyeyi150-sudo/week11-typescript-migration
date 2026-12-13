@@ -1,6 +1,5 @@
 
 import { useState } from "react";
-import { useSelector } from "react-redux";
 import {
   Compass,
   Home,
@@ -14,11 +13,24 @@ import {
   Mail,
   X,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { selectTheme } from "../../features/preferences/preferencesSlice";
+import { useAppSelector } from "../../app/hooks";
 
-const navigation = [
+interface NavigationItem {
+  label: string;
+  path: string;
+  icon: LucideIcon;
+}
+
+interface NavigationGroup {
+  title: string;
+  items: NavigationItem[];
+}
+
+const navigation: NavigationGroup[] = [
   {
     title: "Explore",
     items: [
@@ -47,8 +59,9 @@ const navigation = [
 
 export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
+
   const location = useLocation();
-  const theme = useSelector(selectTheme);
+  const theme = useAppSelector(selectTheme);
 
   const isDark = theme === "dark";
 
@@ -60,19 +73,17 @@ export default function Sidebar() {
     ? "bg-[#242424] hover:bg-[#B85C46]"
     : "bg-[#302B31] hover:bg-[#B85C46]";
 
-  const sidebarBorder = isDark
-    ? "border-white/10"
-    : "border-white/10";
+  const sidebarBorder = "border-white/10";
 
-  function closeSidebar() {
+  function closeSidebar(): void {
     setIsOpen(false);
   }
 
-  function handleTriggerClick() {
+  function handleTriggerClick(): void {
     setIsOpen((current) => !current);
   }
 
-  function isItemActive(path) {
+  function isItemActive(path: string): boolean {
     if (path === "/") {
       return location.pathname === "/";
     }
