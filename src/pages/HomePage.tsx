@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,9 +16,26 @@ import {
   Wallet,
   CreditCard,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
-const heroSlides = [
+interface HeroSlide {
+  image: string;
+  location: string;
+  title: string;
+  description: string;
+}
+
+interface Feature {
+  number: string;
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  link: string;
+  linkText: string;
+}
+
+const heroSlides: HeroSlide[] = [
   {
     image:
       "https://images.unsplash.com/photo-1611348586804-61bf6c080437?w=1800",
@@ -43,7 +62,7 @@ const heroSlides = [
   },
 ];
 
-const features = [
+const features: Feature[] = [
   {
     number: "01",
     icon: Compass,
@@ -96,7 +115,9 @@ export default function HomePage() {
 
   const slide = heroSlides[activeSlide];
 
-  function handleContactSubmit(event) {
+  function handleContactSubmit(
+    event: FormEvent<HTMLFormElement>
+  ): void {
     event.preventDefault();
     setMessageSent(true);
     event.currentTarget.reset();
@@ -134,11 +155,11 @@ export default function HomePage() {
             </div>
 
             <h1 className="max-w-3xl text-5xl font-semibold leading-[1.12] tracking-tight text-white md:text-7xl">
-              {slide.title}
+              {slide?.title}
             </h1>
 
             <p className="mt-7 max-w-xl text-base leading-8 text-white/80 md:text-lg">
-              {slide.description}
+              {slide?.description}
             </p>
 
             <div className="mt-10 flex flex-wrap gap-4">
@@ -163,7 +184,7 @@ export default function HomePage() {
           <div className="mt-20 flex items-center justify-between border-t border-white/30 pt-6">
             <div className="flex items-center gap-3 text-sm text-white/80">
               <MapPin size={17} className="text-[#E4A88D]" />
-              {slide.location}
+              {slide?.location}
             </div>
 
             <div className="flex items-center gap-3">
@@ -460,7 +481,7 @@ export default function HomePage() {
               id="message"
               name="message"
               required
-              rows="4"
+              rows={4}
               className="app-input mb-6 w-full resize-none px-4 py-3 outline-none focus:border-[#B85C46]"
               placeholder="How can we help?"
             />

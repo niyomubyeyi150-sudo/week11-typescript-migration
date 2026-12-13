@@ -1,15 +1,25 @@
 
-import { useDispatch, useSelector } from "react-redux";
-import { Moon, Sun, Check, Palette, Coins } from "lucide-react";
+import { useAppDispatch, useAppSelector } from "../app/hooks";
 
 import {
   themeChanged,
   currencyChanged,
   selectTheme,
   selectCurrency,
+  type Theme,
+  type Currency,
 } from "../features/preferences/preferencesSlice";
 
-const currencies = [
+import { Moon, Sun, Check, Palette, Coins } from "lucide-react";
+
+interface CurrencyOption {
+  code: Currency;
+  name: string;
+  symbol: string;
+  description: string;
+}
+
+const currencies: CurrencyOption[] = [
   {
     code: "RWF",
     name: "Rwandan Franc",
@@ -25,24 +35,35 @@ const currencies = [
 ];
 
 export default function PreferencesPage() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const theme = useSelector(selectTheme);
-  const currency = useSelector(selectCurrency);
+  const theme = useAppSelector(selectTheme);
+  const currency = useAppSelector(selectCurrency);
 
   const isDark = theme === "dark";
 
-  const pageStyle = isDark
-    ? "bg-[#171717] text-white"
-    : "bg-[#F7F5F0] text-[#302B31]";
+  const pageStyle =
+    theme === "dark"
+      ? "bg-[#171717] text-white"
+      : "bg-[#F7F5F0] text-[#302B31]";
 
-  const cardStyle = isDark
-    ? "border-white/10 bg-[#242424]"
-    : "border-[#E9E4DC] bg-white";
+  const cardStyle =
+    theme === "dark"
+      ? "border-white/10 bg-[#242424]"
+      : "border-[#E9E4DC] bg-white";
 
-  const mutedStyle = isDark
-    ? "text-white/60"
-    : "text-[#77716D]";
+  const mutedStyle =
+    theme === "dark"
+      ? "text-white/60"
+      : "text-[#77716D]";
+
+  const handleThemeChange = (newTheme: Theme): void => {
+    dispatch(themeChanged(newTheme));
+  };
+
+  const handleCurrencyChange = (newCurrency: Currency): void => {
+    dispatch(currencyChanged(newCurrency));
+  };
 
   return (
     <main className={`min-h-screen px-4 pb-16 pt-28 sm:px-8 lg:px-12 ${pageStyle}`}>
@@ -79,7 +100,7 @@ export default function PreferencesPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <button
               type="button"
-              onClick={() => dispatch(themeChanged("light"))}
+              onClick={() => handleThemeChange("light")}
               aria-pressed={theme === "light"}
               className={`flex items-center justify-between rounded-xl border p-5 text-left transition focus:outline-none focus:ring-2 focus:ring-[#B85C46] ${
                 theme === "light"
@@ -108,7 +129,7 @@ export default function PreferencesPage() {
 
             <button
               type="button"
-              onClick={() => dispatch(themeChanged("dark"))}
+              onClick={() => handleThemeChange("dark")}
               aria-pressed={theme === "dark"}
               className={`flex items-center justify-between rounded-xl border p-5 text-left transition focus:outline-none focus:ring-2 focus:ring-[#B85C46] ${
                 theme === "dark"
@@ -156,7 +177,7 @@ export default function PreferencesPage() {
               <button
                 key={item.code}
                 type="button"
-                onClick={() => dispatch(currencyChanged(item.code))}
+                onClick={() => handleCurrencyChange(item.code)}
                 aria-pressed={currency === item.code}
                 className={`flex w-full items-center justify-between rounded-xl border p-4 text-left transition focus:outline-none focus:ring-2 focus:ring-[#B85C46] ${
                   currency === item.code

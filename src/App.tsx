@@ -6,7 +6,6 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
-import { useSelector } from "react-redux";
 
 import Header from "./components/layout/Header";
 import Sidebar from "./components/layout/Sidebar";
@@ -19,12 +18,18 @@ import CheckoutPage from "./pages/CheckoutPage";
 import PreferencesPage from "./pages/PreferencesPage";
 
 import { selectTheme } from "./features/preferences/preferencesSlice";
+import { useAppSelector } from "./app/hooks";
 
 export default function App() {
   const location = useLocation();
-  const theme = useSelector(selectTheme);
+
+  // Read the theme using our typed Redux hook.
+  const theme = useAppSelector(selectTheme);
+
+  // Check whether the current route is the checkout page.
   const isCheckoutPage = location.pathname === "/checkout";
 
+  // Update the document's dark mode class when the theme changes.
   useEffect(() => {
     document.documentElement.classList.toggle(
       "dark",

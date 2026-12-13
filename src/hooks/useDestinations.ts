@@ -1,5 +1,6 @@
 
 import { useQuery } from "@tanstack/react-query";
+
 import { fetchDestinations } from "../api/destinationsApi";
 
 export function useDestinations() {

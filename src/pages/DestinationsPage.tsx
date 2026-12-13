@@ -1,7 +1,15 @@
 
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+
+import {
+  useAppDispatch,
+  useAppSelector,
+} from "../app/hooks";
+
+import type { Currency } from "../features/preferences/preferencesSlice";
+import type { Destination } from "../schemas/destinationSchema";
+
 import {
   Search,
   MapPin,
@@ -16,10 +24,12 @@ import {
 } from "lucide-react";
 
 import { useDestinations } from "../hooks/useDestinations";
+
 import {
   activityAdded,
   selectAllActivities,
 } from "../features/itinerary/itinerarySlice";
+
 import {
   selectTheme,
   selectCurrency,
@@ -27,7 +37,8 @@ import {
 
 const USD_TO_RWF = 1400;
 
-function formatCost(amount, currency) {
+// Format destination costs according to the selected currency.
+function formatCost(amount: number, currency: Currency): string {
   const numericAmount = Number(amount) || 0;
 
   if (currency === "USD") {
@@ -49,12 +60,12 @@ export default function DestinationsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState("");
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  // Read application preferences and itinerary through exported selectors.
-  const activities = useSelector(selectAllActivities);
-  const theme = useSelector(selectTheme);
-  const currency = useSelector(selectCurrency);
+  // Read application preferences and itinerary through typed selectors.
+  const activities = useAppSelector(selectAllActivities);
+  const theme = useAppSelector(selectTheme);
+  const currency = useAppSelector(selectCurrency);
 
   // Destination data stays in TanStack Query, not Redux.
   const {
@@ -71,7 +82,7 @@ export default function DestinationsPage() {
   const selectedType = searchParams.get("type") || "";
 
   // Keep other URL parameters when updating one filter.
-  function updateUrlFilter(key, value) {
+  function updateUrlFilter(key: string, value: string): void {
     const updatedParams = new URLSearchParams(searchParams);
 
     if (value) {
@@ -105,24 +116,28 @@ export default function DestinationsPage() {
     });
   }, [destinations, searchTerm, selectedRegion, selectedType]);
 
-  // Build filter options from the fetched destination data.
+  // Build filter options from fetched destination data.
   const regions = useMemo(
     () =>
-      [...new Set(
-        destinations
-          .map((destination) => destination.region)
-          .filter(Boolean)
-      )].sort(),
+      [
+        ...new Set(
+          destinations
+            .map((destination) => destination.region)
+            .filter(Boolean)
+        ),
+      ].sort(),
     [destinations]
   );
 
   const types = useMemo(
     () =>
-      [...new Set(
-        destinations
-          .map((destination) => destination.type)
-          .filter(Boolean)
-      )].sort(),
+      [
+        ...new Set(
+          destinations
+            .map((destination) => destination.type)
+            .filter(Boolean)
+        ),
+      ].sort(),
     [destinations]
   );
 
@@ -135,8 +150,12 @@ export default function DestinationsPage() {
     [activities]
   );
 
-  function handleAddToItinerary(destination) {
-    if (!destination?.id || addedDestinationIds.has(destination.id)) {
+  // Add a destination to the itinerary.
+  function handleAddToItinerary(destination: Destination): void {
+    if (
+      !destination.id ||
+      addedDestinationIds.has(destination.id)
+    ) {
       return;
     }
 
@@ -150,7 +169,8 @@ export default function DestinationsPage() {
     );
   }
 
-  function resetFilters() {
+  // Clear search and URL filters.
+  function resetFilters(): void {
     setSearchTerm("");
     setSearchParams({}, { replace: true });
   }

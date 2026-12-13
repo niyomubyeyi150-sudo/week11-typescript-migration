@@ -1,5 +1,6 @@
 
-import { useDispatch, useSelector } from "react-redux";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import {
   CalendarDays,
   Plus,
@@ -13,6 +14,9 @@ import {
   ArrowRight,
 } from "lucide-react";
 
+import type { Activity, ItineraryDay } from "../types/domain";
+import { useAppDispatch, useAppSelector } from "../app/hooks";
+
 import {
   activityRemoved,
   activityMoved,
@@ -24,13 +28,30 @@ import {
   selectActivityCount,
 } from "../features/itinerary/itinerarySlice";
 
-import { selectCurrency } from "../features/preferences/preferencesSlice";
+import {
+  selectCurrency,
+} from "../features/preferences/preferencesSlice";
 
-import { Link } from "react-router-dom";
+import type {
+  Currency,
+} from "../features/preferences/preferencesSlice";
 
 const USD_TO_RWF = 1400;
 
-function formatCost(amount, currency) {
+interface StatCardProps {
+  icon: ReactNode;
+  label: string;
+  value: number;
+  suffix: string;
+}
+
+interface DayCardProps {
+  day: ItineraryDay;
+  days: ItineraryDay[];
+  currency: Currency;
+}
+
+function formatCost(amount: number, currency: Currency): string {
   const numericAmount = Number(amount) || 0;
 
   if (currency === "USD") {
@@ -49,11 +70,11 @@ function formatCost(amount, currency) {
 }
 
 export default function ItineraryPage() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const days = useSelector(selectAllDays);
-  const activityCount = useSelector(selectActivityCount);
-  const currency = useSelector(selectCurrency);
+  const days = useAppSelector(selectAllDays);
+  const activityCount = useAppSelector(selectActivityCount);
+  const currency = useAppSelector(selectCurrency);
 
   return (
     <main className="app-page min-h-screen px-4 pb-16 pt-28 sm:px-8 lg:px-12">
@@ -181,7 +202,12 @@ export default function ItineraryPage() {
   );
 }
 
-function StatCard({ icon, label, value, suffix }) {
+function StatCard({
+  icon,
+  label,
+  value,
+  suffix,
+}: StatCardProps) {
   return (
     <div className="app-card flex items-center gap-4 rounded-2xl p-5 sm:p-6">
       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[#B85C46]">
@@ -203,10 +229,14 @@ function StatCard({ icon, label, value, suffix }) {
   );
 }
 
-function DayCard({ day, days, currency }) {
-  const dispatch = useDispatch();
+function DayCard({
+  day,
+  days,
+  currency,
+}: DayCardProps) {
+  const dispatch = useAppDispatch();
 
-  const activities = useSelector((state) =>
+  const activities = useAppSelector((state) =>
     selectActivitiesForDay(state, day.id)
   );
 
@@ -264,7 +294,7 @@ function DayCard({ day, days, currency }) {
           </div>
         ) : (
           <div className="divide-y divide-[var(--border-color)]">
-            {activities.map((activity, index) => (
+            {activities.map((activity: Activity, index: number) => (
               <div key={activity.id} className="py-5 first:pt-0 last:pb-0">
 
                 {/* ACTIVITY INFORMATION */}

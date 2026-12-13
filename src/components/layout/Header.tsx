@@ -1,5 +1,7 @@
 
 import { useState } from "react";
+import type { FormEvent, MouseEvent } from "react";
+
 import {
   Compass,
   ArrowUpRight,
@@ -7,15 +9,16 @@ import {
   UserRound,
   X,
 } from "lucide-react";
+
 import { Link, useLocation } from "react-router-dom";
-import { useSelector } from "react-redux";
 
 import { selectTheme } from "../../features/preferences/preferencesSlice";
+import { useAppSelector } from "../../app/hooks";
 import { useAuth } from "../../context/useAuth";
 
 export default function Header() {
   const location = useLocation();
-  const theme = useSelector(selectTheme);
+  const theme = useAppSelector(selectTheme);
 
   const { user, isAuthenticated, login, logout } = useAuth();
 
@@ -33,7 +36,8 @@ export default function Header() {
       ? "bg-[#242424] text-white border-b border-[#383838]"
       : "bg-white text-[#302B31] border-b border-[#E9E4DC]";
 
-  const navClass = (path) => {
+  // Return the correct navigation styles for each route.
+  const navClass = (path: string): string => {
     const isActive = location.pathname === path;
 
     if (isHome) {
@@ -49,7 +53,8 @@ export default function Header() {
         : "text-[#77716D] hover:text-[#B85C46]";
   };
 
-  const handleLogin = (event) => {
+  // Handle login form submission.
+  const handleLogin = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
 
     const result = login(name, email);
@@ -65,15 +70,24 @@ export default function Header() {
     setIsLoginOpen(false);
   };
 
-  const handleLogout = () => {
+  // Log out the current user.
+  const handleLogout = (): void => {
     logout();
   };
 
-  const closeLogin = () => {
+  // Close the login modal and reset its form.
+  const closeLogin = (): void => {
     setIsLoginOpen(false);
     setLoginError("");
     setName("");
     setEmail("");
+  };
+
+  // Prevent clicks inside the modal from closing it.
+  const handleModalClick = (
+    event: MouseEvent<HTMLDivElement>
+  ): void => {
+    event.stopPropagation();
   };
 
   return (
@@ -142,7 +156,7 @@ export default function Header() {
               <div className="flex items-center gap-3">
                 <span className="hidden items-center gap-2 text-sm font-medium sm:flex">
                   <UserRound size={17} />
-                  {user.name}
+                  {user?.name}
                 </span>
 
                 <button
@@ -185,7 +199,7 @@ export default function Header() {
                 ? "bg-[#242424] text-white"
                 : "bg-white text-[#302B31]"
             }`}
-            onClick={(event) => event.stopPropagation()}
+            onClick={handleModalClick}
           >
             <button
               type="button"

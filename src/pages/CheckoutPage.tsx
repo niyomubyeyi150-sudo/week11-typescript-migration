@@ -1,7 +1,7 @@
 
 import { useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,13 +17,18 @@ import {
 
 import { useAuth } from "../context/useAuth";
 
+import { useAppDispatch, useAppSelector } from "../app/hooks";
+
 import {
   selectAllActivities,
   selectAllDays,
 } from "../features/itinerary/itinerarySlice";
 
 import { selectTotalSpent } from "../features/budget/budgetSlice";
-import { selectCurrency } from "../features/preferences/preferencesSlice";
+import {
+  selectCurrency,
+  type Currency,
+} from "../features/preferences/preferencesSlice";
 
 import {
   createBooking,
@@ -32,9 +37,14 @@ import {
   selectBookingStatus,
 } from "../features/booking/bookingSlice";
 
+import type { Traveller } from "../types/domain";
+
 const USD_TO_RWF = 1400;
 
-const formatCurrency = (amount, currency) => {
+const formatCurrency = (
+  amount: number,
+  currency: Currency
+): string => {
   const value =
     currency === "USD"
       ? (Number(amount) || 0) / USD_TO_RWF
@@ -51,22 +61,22 @@ const formatCurrency = (amount, currency) => {
 };
 
 export default function CheckoutPage() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const { user } = useAuth();
 
-  const activities = useSelector(selectAllActivities);
-  const days = useSelector(selectAllDays);
-  const totalSpent = useSelector(selectTotalSpent);
-  const currency = useSelector(selectCurrency);
+  const activities = useAppSelector(selectAllActivities);
+  const days = useAppSelector(selectAllDays);
+  const totalSpent = useAppSelector(selectTotalSpent);
+  const currency = useAppSelector(selectCurrency);
 
-  const bookingStatus = useSelector(selectBookingStatus);
-  const booking = useSelector(selectBooking);
-  const bookingError = useSelector(selectBookingError);
+  const bookingStatus = useAppSelector(selectBookingStatus);
+  const booking = useAppSelector(selectBooking);
+  const bookingError = useAppSelector(selectBookingError);
 
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState<1 | 2>(1);
   const [formError, setFormError] = useState("");
 
-  const [traveller, setTraveller] = useState({
+  const [traveller, setTraveller] = useState<Traveller>({
     name: user?.name || "",
     email: user?.email || "",
     phone: "",
@@ -75,16 +85,19 @@ export default function CheckoutPage() {
   const isSubmitting = bookingStatus === "submitting";
   const isEmpty = activities.length === 0;
 
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-
+  const handleChange = (
+    field: keyof Traveller,
+    value: string
+  ): void => {
     setTraveller((previous) => ({
       ...previous,
-      [name]: value,
+      [field]: value,
     }));
   };
 
-  const handleContinue = (event) => {
+  const handleContinue = (
+    event: FormEvent<HTMLFormElement>
+  ): void => {
     event.preventDefault();
 
     if (
@@ -100,7 +113,7 @@ export default function CheckoutPage() {
     setStep(2);
   };
 
-  const handleConfirmBooking = () => {
+  const handleConfirmBooking = (): void => {
     if (isSubmitting || isEmpty) return;
 
     dispatch(
@@ -317,7 +330,9 @@ export default function CheckoutPage() {
                           name="name"
                           type="text"
                           value={traveller.name}
-                          onChange={handleChange}
+                          onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                            handleChange("name", event.currentTarget.value)
+                          }
                           placeholder="Enter your full name"
                           autoComplete="name"
                           required
@@ -338,7 +353,9 @@ export default function CheckoutPage() {
                           name="email"
                           type="email"
                           value={traveller.email}
-                          onChange={handleChange}
+                          onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                            handleChange("email", event.currentTarget.value)
+                          }
                           placeholder="example@email.com"
                           autoComplete="email"
                           required
@@ -359,7 +376,9 @@ export default function CheckoutPage() {
                           name="phone"
                           type="tel"
                           value={traveller.phone}
-                          onChange={handleChange}
+                          onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                            handleChange("phone", event.currentTarget.value)
+                          }
                           placeholder="+250 7XX XXX XXX"
                           autoComplete="tel"
                           required
